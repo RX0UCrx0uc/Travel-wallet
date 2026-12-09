@@ -49,4 +49,35 @@ class MoneyTest {
                 () -> new Money(new BigDecimal("100"), "ABC")
         );
     }
+
+    @Test
+    void shouldAcceptZeroAmount() {
+        Money money = new Money(BigDecimal.ZERO, "EUR");
+        assertEquals(BigDecimal.ZERO, money.getAmount());
+    }
+
+    @Test
+    void shouldAddMoneyWithSameCurrency() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("50"), "EUR");
+
+        Money result = money1.add(money2);
+
+        assertEquals(new BigDecimal("150"), result.getAmount());
+        assertEquals("EUR", result.getCurrency());
+
+        assertEquals(new BigDecimal("100"), money1.getAmount());
+        assertEquals(new BigDecimal("50"), money2.getAmount());
+    }
+
+    @Test
+    void shouldRejectAddingDifferentCurrencies() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("50"), "SEK");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> money1.add(money2)
+        );
+    }
 }
