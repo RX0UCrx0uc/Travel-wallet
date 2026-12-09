@@ -22,7 +22,11 @@ public class Money {
     }
 
     public Money add(Money money) {
-        throw new UnsupportedOperationException();
+        if (!this.currency.equals(money.getCurrency())) {
+            throw new IllegalArgumentException("Cannot add different currencies");
+        }
+        BigDecimal result = this.amount.add(money.amount);
+        return new Money(result, this.currency);
     }
 
     public BigDecimal getAmount() {return amount;}
