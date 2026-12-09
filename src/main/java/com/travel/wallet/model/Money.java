@@ -24,15 +24,21 @@ public class Money {
     }
 
     public Money add(Money money) {
-        if (!this.currency.equals(money.getCurrency())) {
-            throw new IllegalArgumentException("Cannot add different currencies");
-        }
+        validateSameCurrency(money);
         BigDecimal result = this.amount.add(money.amount);
         return new Money(result, this.currency);
     }
 
     public Money subtract(Money money) {
-        throw new UnsupportedOperationException();
+        validateSameCurrency(money);
+        BigDecimal result = this.amount.subtract(money.amount);
+        return new Money(result, this.currency);
+    }
+
+    public void validateSameCurrency(Money money) {
+        if (!this.currency.equals(money.currency)) {
+            throw new IllegalArgumentException("Currency does not match");
+        }
     }
 
     public BigDecimal getAmount() {return amount;}
