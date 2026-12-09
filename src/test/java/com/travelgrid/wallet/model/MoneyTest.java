@@ -25,4 +25,28 @@ class MoneyTest {
                 () -> new Money(null, "EUR")
         );
     }
+
+    @Test
+    void shouldRejectNullCurrency() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Money(new BigDecimal("100"), null)
+        );
+    }
+
+    @Test
+    void shouldRejectEmptyCurrency() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Money(new BigDecimal("100"), "")
+        );
+    }
+
+    @Test
+    void shouldRejectInvalidCurrency() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Money(new BigDecimal("100"), "ABC")
+        );
+    }
 }
