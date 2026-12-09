@@ -3,8 +3,13 @@ package com.travel.wallet.model;
 import java.math.BigDecimal;
 
 public class Money {
-    public Money(BigDecimal amount, String currency) {}
+    private final BigDecimal amount;
+    private final String currency;
+    public Money(BigDecimal amount, String currency) {
+        this.amount = amount;
+        this.currency = currency;
+    }
 
-    public BigDecimal getAmount() {return null;}
-    public String getCurrency() { return null;}
+    public BigDecimal getAmount() {return amount;}
+    public String getCurrency() { return currency;}
 }
