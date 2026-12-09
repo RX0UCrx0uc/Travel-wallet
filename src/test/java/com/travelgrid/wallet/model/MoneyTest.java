@@ -21,7 +21,7 @@ class MoneyTest {
     @Test
     void shouldRejectNullAmount() {
         assertThrows(
-                IllegalAccessException.class,
+                IllegalArgumentException.class,
                 () -> new Money(null, "EUR")
         );
     }
