@@ -80,4 +80,47 @@ class MoneyTest {
                 () -> money1.add(money2)
         );
     }
+
+    @Test
+    void shouldSubtractMoneyWithSameCurrency() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("30"), "EUR");
+
+        Money result = money1.subtract(money2);
+
+        assertEquals(new BigDecimal("70"), result.getAmount());
+        assertEquals("EUR", result.getCurrency());
+
+        assertEquals(new BigDecimal("100"), money1.getAmount());
+        assertEquals(new BigDecimal("30"), money2.getAmount());
+    }
+
+    @Test
+    void shouldSubtractToZero() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("100"), "EUR");
+
+        Money result = money1.subtract(money2);
+        assertEquals(new BigDecimal("0"), result.getAmount());
+    }
+
+    @Test
+    void shouldAllowNegativeAmount() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("150"), "EUR");
+
+        Money result = money1.subtract(money2);
+        assertEquals(new BigDecimal("-50"), result.getAmount());
+    }
+
+    @Test
+    void shouldRejectSubtractingDifferentCurrencies() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        Money money2 = new Money(new BigDecimal("50"), "SEK");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> money1.subtract(money2)
+        );
+    }
 }
