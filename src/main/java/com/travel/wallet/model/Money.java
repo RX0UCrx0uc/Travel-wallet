@@ -1,5 +1,7 @@
 package com.travel.wallet.model;
 
+import jdk.jshell.spi.ExecutionControl;
+
 import java.math.BigDecimal;
 import java.util.Currency;
 
@@ -27,6 +29,10 @@ public class Money {
         }
         BigDecimal result = this.amount.add(money.amount);
         return new Money(result, this.currency);
+    }
+
+    public Money subtract(Money money) {
+        throw new UnsupportedOperationException();
     }
 
     public BigDecimal getAmount() {return amount;}
