@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.travel.wallet.model.Money;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MoneyTest {
     @Test
@@ -15,5 +16,13 @@ class MoneyTest {
 
         assertEquals(amount, money.getAmount());
         assertEquals(currency, money.getCurrency());
+    }
+
+    @Test
+    void shouldRejectNullAmount() {
+        assertThrows(
+                IllegalAccessException.class,
+                () -> new Money(null, "EUR")
+        );
     }
 }
