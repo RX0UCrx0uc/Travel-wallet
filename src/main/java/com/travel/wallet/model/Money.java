@@ -41,6 +41,10 @@ public class Money {
         }
     }
 
+    public Money multiply(BigDecimal multiplier) {
+        throw new UnsupportedOperationException();
+    }
+
     public BigDecimal getAmount() {return amount;}
     public String getCurrency() { return currency;}
 }
