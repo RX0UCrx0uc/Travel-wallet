@@ -9,9 +9,6 @@ public class Money {
     private final BigDecimal amount;
     private final String currency;
 
-    public BigDecimal getAmount() {return amount;}
-    public String getCurrency() { return currency;}
-
     public Money(BigDecimal amount, String currency) {
         if (amount == null) {
             throw new IllegalArgumentException("Amount cannot be null");
@@ -26,6 +23,9 @@ public class Money {
         this.amount = amount;
         this.currency = currency;
     }
+
+    public BigDecimal getAmount() {return amount;}
+    public String getCurrency() { return currency;}
 
     public Money add(Money money) {
         validateSameCurrency(money);
@@ -47,9 +47,11 @@ public class Money {
     }
 
     public void validateSameCurrency(Money money) {
+        if (money == null) {
+            throw new IllegalArgumentException("Money cannot be null");
+        }
         if (!this.currency.equals(money.currency)) {
             throw new IllegalArgumentException("Currency does not match");
         }
-
     }
 }
