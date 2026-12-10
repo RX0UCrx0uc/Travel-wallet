@@ -28,6 +28,9 @@ public class ExchangeService {
             return money;
         }
         BigDecimal rate = provider.getRate(money.getCurrency(), targetCurrency);
+        if (rate == null || rate.signum() <= 0) {
+            throw new IllegalArgumentException("Invalid exchange rate ");
+        }
         BigDecimal result = money.getAmount().multiply(rate);
         return new Money(result, targetCurrency);
     }
