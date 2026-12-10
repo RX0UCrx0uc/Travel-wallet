@@ -6,6 +6,7 @@ import com.travel.wallet.infrastructure.RateProvider;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class ExchangeServiceTest {
@@ -48,6 +49,37 @@ class ExchangeServiceTest {
 
         assertEquals(new BigDecimal("100"), result.getAmount());
         assertEquals("EUR", result.getCurrency());
+        verifyNoInteractions(provider);
+    }
+
+    @Test
+    void shouldRejectNullProvider() {
+        assertThrows(IllegalArgumentException.class, () -> new ExchangeService(null));
+    }
+
+    @Test
+    void shouldRejectNullMoney() {
+        RateProvider provider = mock(RateProvider.class);
+        ExchangeService service = new ExchangeService(provider);
+        assertThrows(IllegalArgumentException.class, () -> service.convert(null, "SEK"));
+        verifyNoInteractions(provider);
+    }
+
+    @Test
+    void shouldRejectNullTargetCurrency() {
+        RateProvider provider = mock(RateProvider.class);
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, null));
+        verifyNoInteractions(provider);
+    }
+
+    @Test
+    void shouldRejectInvalidTargetCurrency() {
+        RateProvider provider = mock(RateProvider.class);
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "ABC"));
         verifyNoInteractions(provider);
     }
 }
