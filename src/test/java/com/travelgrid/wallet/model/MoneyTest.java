@@ -164,6 +164,24 @@ class MoneyTest {
     }
 
     @Test
+    void shouldRejectAddingNull() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> money1.add(null)
+        );
+    }
+
+    @Test
+    void shouldRejectSubtractingNull() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> money1.subtract(null)
+        );
+    }
+
+    @Test
     void shouldRejectNullMultiplyer() {
         Money money1 = new Money(new BigDecimal("100"), "EUR");
 
@@ -171,5 +189,31 @@ class MoneyTest {
                 IllegalArgumentException.class,
                 () -> money1.multiply(null)
         );
+    }
+
+    @Test
+    void shouldAddWithDecimalPrecision() {
+        Money money1 = new Money(new BigDecimal("0.1"), "EUR");
+        Money money2 = new Money(new BigDecimal("0.2"), "EUR");
+        Money result = money1.add(money2);
+
+        assertEquals(new BigDecimal("0.3"), result.getAmount());
+    }
+
+    @Test
+    void shouldSubtractWithDecimalPrecision() {
+        Money money1 = new Money(new BigDecimal("0.2"), "EUR");
+        Money money2 = new Money(new BigDecimal("0.1"), "EUR");
+        Money result = money1.subtract(money2);
+
+        assertEquals(new BigDecimal("0.1"), result.getAmount());
+    }
+
+    @Test
+    void shouldMultiplyWithDecimalPrecision() {
+        Money money1 = new Money(new BigDecimal("0.2"), "EUR");
+        Money result = money1.multiply(new BigDecimal("0.2"));
+
+        assertEquals(new BigDecimal("0.04"), result.getAmount());
     }
 }
