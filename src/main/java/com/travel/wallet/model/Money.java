@@ -8,6 +8,10 @@ import java.util.Currency;
 public class Money {
     private final BigDecimal amount;
     private final String currency;
+
+    public BigDecimal getAmount() {return amount;}
+    public String getCurrency() { return currency;}
+
     public Money(BigDecimal amount, String currency) {
         if (amount == null) {
             throw new IllegalArgumentException("Amount cannot be null");
@@ -35,12 +39,6 @@ public class Money {
         return new Money(result, this.currency);
     }
 
-    public void validateSameCurrency(Money money) {
-        if (!this.currency.equals(money.currency)) {
-            throw new IllegalArgumentException("Currency does not match");
-        }
-    }
-
     public Money multiply(BigDecimal multiplier) {
         if (multiplier == null) {
             throw new IllegalArgumentException("Multiplier cannot be null");
@@ -48,6 +46,10 @@ public class Money {
         return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
-    public BigDecimal getAmount() {return amount;}
-    public String getCurrency() { return currency;}
+    public void validateSameCurrency(Money money) {
+        if (!this.currency.equals(money.currency)) {
+            throw new IllegalArgumentException("Currency does not match");
+        }
+
+    }
 }
