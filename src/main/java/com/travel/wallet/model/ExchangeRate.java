@@ -8,10 +8,20 @@ public class ExchangeRate {
     public ExchangeRate(String fromCurrency,
                         String toCurrency,
                         BigDecimal rate,
-                        LocalDate date) {}
+                        LocalDate date) {
+        this.fromCurrency = fromCurrency;
+        this.toCurrency = toCurrency;
+        this.rate = rate;
+        this.date = date;
+    }
 
-    public String getFromCurrency() {return null;}
-    public String getToCurrency() {return null;}
-    public BigDecimal getRate() {return null;}
-    public LocalDate getDate() {return null;}
+    String fromCurrency;
+    String toCurrency;
+    BigDecimal rate;
+    LocalDate date;
+
+    public String getFromCurrency() {return this.fromCurrency;}
+    public String getToCurrency() {return this.toCurrency;}
+    public BigDecimal getRate() {return this.rate;}
+    public LocalDate getDate() {return this.date;}
 }
