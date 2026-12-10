@@ -128,7 +128,7 @@ class MoneyTest {
     void shouldMultiplyMoney() {
         Money money1 = new Money(new BigDecimal("100"), "EUR");
 
-        Money result = money1.multiply(new BigDecimal('2'));
+        Money result = money1.multiply(new BigDecimal("2"));
 
         assertEquals(new BigDecimal("200"), result.getAmount());
         assertEquals("EUR", result.getCurrency());
@@ -160,7 +160,7 @@ class MoneyTest {
 
         Money result = money1.multiply(new BigDecimal("-1"));
 
-        assertEquals(new BigDecimal("-100.0"), result.getAmount());
+        assertEquals(new BigDecimal("-100"), result.getAmount());
     }
 
     @Test
