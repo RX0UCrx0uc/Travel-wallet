@@ -13,6 +13,9 @@ public class ExchangeService {
     }
 
     public Money convert(Money money, String targetCurrency) {
+        if (money.getCurrency().equals(targetCurrency)) {
+            return money;
+        }
         BigDecimal rate = provider.getRate(money.getCurrency(), targetCurrency);
         BigDecimal result = money.getAmount().multiply(rate);
         return new Money(result, targetCurrency);
