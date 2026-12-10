@@ -3,6 +3,8 @@ package com.travel.wallet.service;
 import com.travel.wallet.model.Money;
 import com.travel.wallet.infrastructure.RateProvider;
 
+import java.math.BigDecimal;
+
 public class ExchangeService {
     private final RateProvider provider;
 
@@ -11,6 +13,10 @@ public class ExchangeService {
     }
 
     public Money convert(Money money, String targetCurrency) {
-        throw new UnsupportedOperationException();
+        BigDecimal rate = provider.getRate(money.getCurrency(), targetCurrency);
+        BigDecimal result = money.getAmount().multiply(rate);
+        return new Money(result, targetCurrency);
     }
+
+
 }
