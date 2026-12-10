@@ -123,4 +123,53 @@ class MoneyTest {
                 () -> money1.subtract(money2)
         );
     }
+
+    @Test
+    void shouldMultiplyMoney() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+
+        Money result = money1.multiply(new BigDecimal('2'));
+
+        assertEquals(new BigDecimal("200"), result.getAmount());
+        assertEquals("EUR", result.getCurrency());
+
+        assertEquals(new BigDecimal("100"), money1.getAmount());
+    }
+
+    @Test
+    void shouldMultiplyByZero() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+
+        Money result = money1.multiply(BigDecimal.ZERO);
+
+        assertEquals(new BigDecimal("0"), result.getAmount());
+    }
+
+    @Test
+    void shouldMultiplyByDecimal() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+
+        Money result = money1.multiply(new BigDecimal("0.5"));
+
+        assertEquals(new BigDecimal("50.0"), result.getAmount());
+    }
+
+    @Test
+    void shouldMultiplyByNegativeNumber() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+
+        Money result = money1.multiply(new BigDecimal("-1"));
+
+        assertEquals(new BigDecimal("-100.0"), result.getAmount());
+    }
+
+    @Test
+    void shouldRejectNullMultiplyer() {
+        Money money1 = new Money(new BigDecimal("100"), "EUR");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> money1.multiply(null)
+        );
+    }
 }
