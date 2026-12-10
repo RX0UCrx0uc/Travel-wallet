@@ -42,7 +42,10 @@ public class Money {
     }
 
     public Money multiply(BigDecimal multiplier) {
-        throw new UnsupportedOperationException();
+        if (multiplier == null) {
+            throw new IllegalArgumentException("Multiplier cannot be null");
+        }
+        return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
     public BigDecimal getAmount() {return amount;}
