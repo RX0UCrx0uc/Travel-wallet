@@ -82,4 +82,49 @@ class ExchangeServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.convert(money, "ABC"));
         verifyNoInteractions(provider);
     }
+
+    @Test
+    void shouldRejectZeroExchangeRate() {
+        RateProvider provider = mock(RateProvider.class);
+
+        when(provider.getRate("EUR", "SEK")).thenReturn(new BigDecimal("0"));
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
+    }
+
+    @Test
+    void shouldRejectNegativeExchangeRate() {
+        RateProvider provider = mock(RateProvider.class);
+
+        when(provider.getRate("EUR", "SEK")).thenReturn(new BigDecimal("-2"));
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
+    }
+
+    @Test
+    void shouldRejectInvalidExchangeRate() {
+        RateProvider provider = mock(RateProvider.class);
+        when(provider.getRate("EUR", "SEK")).thenReturn(null);
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
+    }
+
+    @Test
+    void shouldHandleProviderException() {
+        RateProvider provider = mock(RateProvider.class);
+        when(provider.getRate("EUR", "SEK")).thenThrow(new RuntimeException("API unavailable"));
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> service.convert(money, "SEK"));
+        assertEquals("API unavailable", exception.getMessage());
+        verify(provider, times(1)).getRate("EUR", "SEK");
+    }
 }
