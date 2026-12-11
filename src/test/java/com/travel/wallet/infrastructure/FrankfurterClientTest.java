@@ -123,7 +123,6 @@ public class FrankfurterClientTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"ABC", "eur"})
-
     void shouldRejectInvalidFromCurrency(String from) {
 
         assertThrows(IllegalArgumentException.class, () -> client.getRate(from, "SEK"));
@@ -140,5 +139,46 @@ public class FrankfurterClientTest {
 
         verifyNoInteractions(httpClient);
     }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {
+            "invalid json",
+            "null",
+            "{}",
+            """
+            {"base": "EUR", "quote": "SEK", "rate": 11.50}        
+            """,
+            """
+            {"date": "invalid", "base": "EUR", "quote": "SEK", "rate": 11.50}        
+            """,
+            """
+            {"date": "2026-12-11", "base": "EUR", "quote": "SEK"}        
+            """,
+            """
+            {"date": "2026-12-11", "base": "EUR", "quote": "SEK", "rate": 0}        
+            """,
+            """
+            {"date": "2026-12-11", "base": "EUR", "quote": "SEK", "rate": -1}        
+            """,
+            """
+            {"date": "2026-12-11", "base": "EUR", "rate": 11.50}        
+            """,
+
+    })
+    void shouldRejectInvalidResponse(String json) throws Exception
+        {
+            when(response.statusCode()).thenReturn(200);
+            when(response.body()).thenReturn(json);
+
+            when(httpClient.<String>send(any(HttpRequest.class), any())).thenReturn(response);
+
+            IllegalStateException exception = assertThrows(
+                    IllegalStateException.class, () -> client.getRate("EUR", "SEK")
+            );
+
+            assertEquals("Invalid exchange rate response", exception.getMessage());
+        }
+
 
 }
