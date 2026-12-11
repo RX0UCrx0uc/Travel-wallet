@@ -11,24 +11,24 @@ public class ExchangeRate {
                         BigDecimal rate,
                         LocalDate date) {
 
-        Currency.getInstance(fromCurrency);
         if (fromCurrency == null) {
             throw new IllegalArgumentException("Invalid currency");
         }
+        Currency.getInstance(fromCurrency);
         this.fromCurrency = fromCurrency;
 
-        Currency.getInstance(toCurrency);
         if (toCurrency == null) {
             throw new IllegalArgumentException("Invalid currency");
         }
+        Currency.getInstance(toCurrency);
         this.toCurrency = toCurrency;
 
-        if (this.rate == null || this.rate.signum() <= 0) {
+        if (rate == null || rate.signum() <= 0) {
             throw new IllegalArgumentException("Invalid rate");
         }
         this.rate = rate;
 
-        if (this.date == null) {
+        if (date == null) {
             throw new IllegalArgumentException("Invalid date");
         }
         this.date = date;
