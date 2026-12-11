@@ -29,9 +29,10 @@ public class ExchangeService {
             return money;
         }
         ExchangeRate exchangeRate = provider.getRate(money.getCurrency(), targetCurrency);
-        if (exchangeRate == null) {
-            throw new IllegalArgumentException("Invalid exchange rate ");
-        }
+        if (exchangeRate == null
+                || !exchangeRate.getFromCurrency().equals(money.getCurrency())
+                || !exchangeRate.getToCurrency().equals(targetCurrency))
+        { throw new IllegalArgumentException("Invalid exchange rate "); }
         BigDecimal result = money.getAmount().multiply(exchangeRate.getRate());
         return new Money(result, targetCurrency);
     }
