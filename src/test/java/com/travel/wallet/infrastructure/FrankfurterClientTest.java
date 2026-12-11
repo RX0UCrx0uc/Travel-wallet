@@ -20,10 +20,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
+import java.net.http.HttpTimeoutException;
 
 public class FrankfurterClientTest {
     private HttpClient httpClient;
@@ -180,5 +177,17 @@ public class FrankfurterClientTest {
             assertEquals("Invalid exchange rate response", exception.getMessage());
         }
 
+    @Test
+    void shouldHandleHttpTimeoutException() throws Exception {
+        HttpTimeoutException cause = new HttpTimeoutException("Request timed out");
 
+        when(httpClient.<String>send(any(HttpRequest.class), any())).thenThrow(cause);
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> client.getRate("EUR", "SEK")
+        );
+
+        assertSame(cause, exception.getCause());
+    }
 }
