@@ -47,7 +47,7 @@ class ExchangeRateTest {
     @Test
     void shouldRejectNullToCurrency() {
         assertThrows(
-                IllegalAccessException.class,
+                IllegalArgumentException.class,
                 () -> new ExchangeRate(
                             "EUR",
                               null,
