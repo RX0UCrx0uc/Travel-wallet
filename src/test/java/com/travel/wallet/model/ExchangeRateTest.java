@@ -1,6 +1,5 @@
-package com.travelgrid.wallet.model;
+package com.travel.wallet.model;
 
-import com.travel.wallet.model.ExchangeRate;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
