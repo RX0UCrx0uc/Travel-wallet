@@ -36,8 +36,8 @@ public class FrankfurterClientTest {
         String json = """
             {
             "date": "2026-12-11",
-            "base": "EUR"
-            "quote": "SEK"
+            "base": "EUR",
+            "quote": "SEK",
             "rate": 11.50
             }
             """;
@@ -57,7 +57,7 @@ public class FrankfurterClientTest {
         ArgumentCaptor<HttpRequest> captor = ArgumentCaptor.forClass(HttpRequest.class);
         verify(httpClient).<String>send(captor.capture(), any());
 
-        assertEquals(URI.create("https://api.frankfurt.dev/v2/rate/EUR/SEK"), captor.getValue().uri());
+        assertEquals(URI.create("https://api.frankfurter.dev/v2/rate/EUR/SEK"), captor.getValue().uri());
 
         assertEquals("GET", captor.getValue().method());
     }
@@ -70,7 +70,7 @@ public class FrankfurterClientTest {
         IllegalStateException exception = assertThrows(IllegalStateException.class,
                                                           () -> client.getRate("EUR", "SEK"));
 
-        assertEquals("HTTP 500", exception.getMessage());
+        assertEquals("HTTP error: 500", exception.getMessage());
     }
 
     @Test
