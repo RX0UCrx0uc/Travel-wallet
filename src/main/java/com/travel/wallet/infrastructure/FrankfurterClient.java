@@ -2,6 +2,8 @@ package com.travel.wallet.infrastructure;
 
 import com.travel.wallet.model.ExchangeRate;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import java.time.DateTimeException;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -50,9 +52,8 @@ public class FrankfurterClient implements RateProvider {
                 throw new IllegalStateException("HTTP error: " + response.statusCode());
             }
 
-            RateResponse data = objectMapper.readValue(response.body(), RateResponse.class);
+            return parseResponse(response.body());
 
-            return new ExchangeRate(data.base(), data.quote(), data.rate(), LocalDate.parse(data.date()));
         } catch (IOException e) {
             throw new IllegalStateException("Could not get rate ", e);
         } catch (InterruptedException e) {
@@ -62,4 +63,26 @@ public class FrankfurterClient implements RateProvider {
     }
 
     private record RateResponse(String date, String base, String quote, BigDecimal rate) {}
+
+    private ExchangeRate parseResponse(String body) {
+        if (body == null || body.isBlank()) {
+            throw new IllegalStateException("Invalid exchange rate response");
+        }
+
+        try {
+            RateResponse data = objectMapper.readValue( body, RateResponse.class);
+
+            if (data == null || data.date() == null || data.quote() == null || data.rate() == null) {
+                throw new IllegalStateException("Invalid exchange rate response");
+            }
+            return new ExchangeRate(
+                    data.base(),
+                    data.quote(),
+                    data.rate(),
+                    LocalDate.parse(data.date())
+            );
+        } catch (JsonProcessingException | DateTimeException | IllegalArgumentException e) {
+            throw new IllegalStateException("Invalid exchange rate response", e);
+        }
+    }
 }
