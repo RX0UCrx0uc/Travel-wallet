@@ -39,9 +39,7 @@ public class ExchangeRate {
     BigDecimal rate;
     LocalDate date;
 
-    public String getFromCurrency() {
-        return this.fromCurrency;
-    }
+    public String getFromCurrency() {return this.fromCurrency;}
     public String getToCurrency() {
         return this.toCurrency;
     }
