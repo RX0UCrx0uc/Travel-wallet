@@ -9,6 +9,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryRateRepositoryTest {
@@ -61,4 +65,32 @@ class InMemoryRateRepositoryTest {
         assertSame(rate2, repository.find("SEK", "EUR", date).orElseThrow());
     }
 
+    @Test
+    void shouldUpdateExistingExchangeRate() {
+        ExchangeRate oldRate = new ExchangeRate("EUR","SEK", new BigDecimal("11.50"), date);
+        ExchangeRate newRate = new ExchangeRate("EUR","SEK", new BigDecimal("11.60"), date);
+
+        repository.save(oldRate);
+        repository.save(newRate);
+
+        assertSame(newRate, repository.find("EUR", "SEK", date).orElseThrow());
+    }
+
+    @Test
+    void shouldRejectNullExchangeRate() {
+        assertThrows(IllegalArgumentException.class, () -> repository.save(null));
+    }
+
+    @Test
+    void shouldRejectNullDate() {
+        assertThrows(IllegalArgumentException.class, () -> repository.find("EUR", "SEK", null));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"ABC", "EUR"})
+    void shouldRejectInvalidCurrency(String currency) {
+        assertThrows(IllegalArgumentException.class, () -> repository.find(currency, "SEK", date));
+        assertThrows(IllegalArgumentException.class, () -> repository.find("EUR", currency, date));
+    }
 }
