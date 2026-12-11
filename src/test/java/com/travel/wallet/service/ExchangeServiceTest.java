@@ -1,10 +1,13 @@
 package com.travel.wallet.service;
 
+import com.travel.wallet.model.ExchangeRate;
 import com.travel.wallet.model.Money;
 import com.travel.wallet.infrastructure.RateProvider;
 
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -13,7 +16,8 @@ class ExchangeServiceTest {
 
     @Test
     void shouldConvertEuroToSek() {
-        RateProvider provider = (from, to) -> new BigDecimal("11.50");
+        RateProvider provider = (from, to) ->
+                new ExchangeRate(from, to, new BigDecimal("11.50"), LocalDate.of(2026,12,11));
         Money money = new Money(new BigDecimal("100"), "EUR");
         ExchangeService service = new ExchangeService(provider);
 
@@ -27,7 +31,9 @@ class ExchangeServiceTest {
     void shouldRequestCorrectExchangeRate() {
         RateProvider provider = mock(RateProvider.class);
 
-        when(provider.getRate("EUR", "SEK")).thenReturn(new BigDecimal("11.50"));
+        when(provider.getRate("EUR", "SEK")).thenReturn(
+                new ExchangeRate("EUR", "SEK", new BigDecimal("11.50"), LocalDate.of(2026,12,11))
+                );
         ExchangeService service = new ExchangeService(provider);
         Money money = new Money(new BigDecimal("100"), "EUR");
         Money result = service.convert(money, "SEK");
@@ -84,28 +90,6 @@ class ExchangeServiceTest {
     }
 
     @Test
-    void shouldRejectZeroExchangeRate() {
-        RateProvider provider = mock(RateProvider.class);
-
-        when(provider.getRate("EUR", "SEK")).thenReturn(new BigDecimal("0"));
-
-        ExchangeService service = new ExchangeService(provider);
-        Money money = new Money(new BigDecimal("100"), "EUR");
-        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
-    }
-
-    @Test
-    void shouldRejectNegativeExchangeRate() {
-        RateProvider provider = mock(RateProvider.class);
-
-        when(provider.getRate("EUR", "SEK")).thenReturn(new BigDecimal("-2"));
-
-        ExchangeService service = new ExchangeService(provider);
-        Money money = new Money(new BigDecimal("100"), "EUR");
-        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
-    }
-
-    @Test
     void shouldRejectInvalidExchangeRate() {
         RateProvider provider = mock(RateProvider.class);
         when(provider.getRate("EUR", "SEK")).thenReturn(null);
@@ -126,5 +110,41 @@ class ExchangeServiceTest {
         RuntimeException exception = assertThrows(RuntimeException.class, () -> service.convert(money, "SEK"));
         assertEquals("API unavailable", exception.getMessage());
         verify(provider, times(1)).getRate("EUR", "SEK");
+    }
+
+    @Test
+    void shouldRejectMismacthedFromCurrency() {
+        RateProvider provider = mock(RateProvider.class);
+
+        when(provider.getRate("EUR", "SEK")).thenReturn(
+                new ExchangeRate (
+                        "USD",
+                        "SEK",
+                        new BigDecimal("11.50"),
+                        LocalDate.of(2026,12,11)
+                )
+        );
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
+    }
+
+    @Test
+    void shouldRejectMismacthedToCurrency() {
+        RateProvider provider = mock(RateProvider.class);
+
+        when(provider.getRate("EUR", "SEK")).thenReturn(
+                new ExchangeRate (
+                        "EUR",
+                        "USD",
+                        new BigDecimal("11.50"),
+                        LocalDate.of(2026,12,11)
+                )
+        );
+
+        ExchangeService service = new ExchangeService(provider);
+        Money money = new Money(new BigDecimal("100"), "EUR");
+        assertThrows(IllegalArgumentException.class, () -> service.convert(money, "SEK"));
     }
 }

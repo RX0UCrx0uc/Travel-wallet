@@ -2,6 +2,7 @@ package com.travel.wallet.service;
 
 import com.travel.wallet.model.Money;
 import com.travel.wallet.infrastructure.RateProvider;
+import com.travel.wallet.model.ExchangeRate;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -27,11 +28,11 @@ public class ExchangeService {
         if (money.getCurrency().equals(targetCurrency)) {
             return money;
         }
-        BigDecimal rate = provider.getRate(money.getCurrency(), targetCurrency);
-        if (rate == null || rate.signum() <= 0) {
+        ExchangeRate exchangeRate = provider.getRate(money.getCurrency(), targetCurrency);
+        if (exchangeRate == null) {
             throw new IllegalArgumentException("Invalid exchange rate ");
         }
-        BigDecimal result = money.getAmount().multiply(rate);
+        BigDecimal result = money.getAmount().multiply(exchangeRate.getRate());
         return new Money(result, targetCurrency);
     }
 

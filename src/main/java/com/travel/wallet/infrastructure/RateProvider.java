@@ -1,8 +1,8 @@
 package com.travel.wallet.infrastructure;
 
-import java.math.BigDecimal;
+import com.travel.wallet.model.ExchangeRate;
 
 @FunctionalInterface
 public interface RateProvider {
-    BigDecimal getRate(String from, String to);
+    ExchangeRate getRate(String from, String to);
 }
