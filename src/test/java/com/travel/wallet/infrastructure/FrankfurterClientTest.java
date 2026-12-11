@@ -2,8 +2,12 @@ package com.travel.wallet.infrastructure;
 
 import com.travel.wallet.model.ExchangeRate;
 
+import com.travel.wallet.service.ExchangeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
@@ -16,6 +20,10 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public class FrankfurterClientTest {
     private HttpClient httpClient;
@@ -106,4 +114,31 @@ public class FrankfurterClientTest {
             Thread.interrupted();
         }
     }
+
+    @Test
+    void shouldRejectNullHttpClient() {
+        assertThrows(IllegalArgumentException.class, () -> new FrankfurterClient(null));
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"ABC", "eur"})
+
+    void shouldRejectInvalidFromCurrency(String from) {
+
+        assertThrows(IllegalArgumentException.class, () -> client.getRate(from, "SEK"));
+
+        verifyNoInteractions(httpClient);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"ABC", "eur"})
+    void shouldRejectInvalidToCurrency(String to) {
+
+        assertThrows(IllegalArgumentException.class, () -> client.getRate("EUR", to));
+
+        verifyNoInteractions(httpClient);
+    }
+
 }
