@@ -88,7 +88,7 @@ class InMemoryRateRepositoryTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"ABC", "EUR"})
+    @ValueSource(strings = {"ABC", "eur"})
     void shouldRejectInvalidCurrency(String currency) {
         assertThrows(IllegalArgumentException.class, () -> repository.find(currency, "SEK", date));
         assertThrows(IllegalArgumentException.class, () -> repository.find("EUR", currency, date));
