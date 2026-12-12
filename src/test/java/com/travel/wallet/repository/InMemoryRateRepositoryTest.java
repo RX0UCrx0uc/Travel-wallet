@@ -93,4 +93,36 @@ class InMemoryRateRepositoryTest {
         assertThrows(IllegalArgumentException.class, () -> repository.find(currency, "SEK", date));
         assertThrows(IllegalArgumentException.class, () -> repository.find("EUR", currency, date));
     }
+
+    @Test
+    void shouldStoreRateByFetchDate() {
+        ExchangeRate rate = new ExchangeRate("EUR","SEK", new BigDecimal("11.50"), date);
+        LocalDate fetchDate = date.plusDays(1);
+        repository.saveFetchedOn(rate, fetchDate);
+
+        assertSame(rate, repository.findFetchedOn("EUR", "SEK", fetchDate).orElseThrow());
+        assertSame(rate, repository.find("EUR", "SEK", date).orElseThrow());
+        assertTrue(repository.find("EUR", "SEK", fetchDate).isEmpty());
+    }
+
+    @Test
+    void shouldReturnEmptyForDifferentFetchDate() {
+        ExchangeRate rate = new ExchangeRate("EUR","SEK", new BigDecimal("11.50"), date);
+        repository.saveFetchedOn(rate, date);
+
+        assertTrue(repository.findFetchedOn("EUR", "SEK", date.plusDays(1)).isEmpty());
+    }
+
+    @Test
+    void shouldRejectNullFetchDate() {
+        ExchangeRate rate = new ExchangeRate("EUR","SEK", new BigDecimal("11.50"), date);
+
+        assertThrows(IllegalArgumentException.class, () -> repository.saveFetchedOn(rate, null));
+        assertThrows(IllegalArgumentException.class, () -> repository.findFetchedOn("EUR", "SEK", null));
+    }
+
+    @Test
+    void shouldRejectNullFetchedRate() {
+        assertThrows(IllegalArgumentException.class, () -> repository.saveFetchedOn(null, date));
+    }
 }
