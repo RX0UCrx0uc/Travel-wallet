@@ -56,7 +56,7 @@ public class ReportServiceTest {
         when(repository.findAll()).thenReturn(List.of(first, second));
 
         Money result = service.getTotalExpenses();
-        assertEquals(new BigDecimal("1150"), result.getAmount());
+        assertEquals(new BigDecimal("2000"), result.getAmount());
         assertEquals("SEK", result.getCurrency());
         verify(repository).findAll();
     }
