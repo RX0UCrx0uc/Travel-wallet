@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Money.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.model</a> &gt; <span class="el_source">Money.java</span></div><h1>Money.java</h1><pre class="source lang-java linenums">package com.travel.wallet.model;
+
+import jdk.jshell.spi.ExecutionControl;
+
+import java.math.BigDecimal;
+import java.util.Currency;
+
+public class Money {
+    private final BigDecimal amount;
+    private final String currency;
+
+<span class="fc" id="L12">    public Money(BigDecimal amount, String currency) {</span>
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        if (amount == null) {</span>
+<span class="fc" id="L14">            throw new IllegalArgumentException(&quot;Amount cannot be null&quot;);</span>
+        }
+
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if(currency == null) {</span>
+<span class="fc" id="L18">            throw new IllegalArgumentException(&quot;Currency cannot be null&quot;);</span>
+        }
+
+<span class="fc" id="L21">        Currency.getInstance(currency);</span>
+
+<span class="fc" id="L23">        this.amount = amount;</span>
+<span class="fc" id="L24">        this.currency = currency;</span>
+<span class="fc" id="L25">    }</span>
+
+<span class="fc" id="L27">    public BigDecimal getAmount() {return amount;}</span>
+<span class="fc" id="L28">    public String getCurrency() { return currency;}</span>
+
+    public Money add(Money money) {
+<span class="fc" id="L31">        validateSameCurrency(money);</span>
+<span class="fc" id="L32">        BigDecimal result = this.amount.add(money.amount);</span>
+<span class="fc" id="L33">        return new Money(result, this.currency);</span>
+    }
+
+    public Money subtract(Money money) {
+<span class="fc" id="L37">        validateSameCurrency(money);</span>
+<span class="fc" id="L38">        BigDecimal result = this.amount.subtract(money.amount);</span>
+<span class="fc" id="L39">        return new Money(result, this.currency);</span>
+    }
+
+    public Money multiply(BigDecimal multiplier) {
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (multiplier == null) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;Multiplier cannot be null&quot;);</span>
+        }
+<span class="fc" id="L46">        return new Money(this.amount.multiply(multiplier), this.currency);</span>
+    }
+
+    public void validateSameCurrency(Money money) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (money == null) {</span>
+<span class="fc" id="L51">            throw new IllegalArgumentException(&quot;Money cannot be null&quot;);</span>
+        }
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!this.currency.equals(money.currency)) {</span>
+<span class="fc" id="L54">            throw new IllegalArgumentException(&quot;Currency does not match&quot;);</span>
+        }
+<span class="fc" id="L56">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

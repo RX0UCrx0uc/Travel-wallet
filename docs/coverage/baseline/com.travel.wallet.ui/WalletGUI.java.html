@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WalletGUI.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.ui</a> &gt; <span class="el_source">WalletGUI.java</span></div><h1>WalletGUI.java</h1><pre class="source lang-java linenums">package com.travel.wallet.ui;
+
+import com.travel.wallet.model.Money;
+import com.travel.wallet.model.Expense;
+import com.travel.wallet.infrastructure.FrankfurterClient;
+import com.travel.wallet.repository.ExpenseRepository;
+import com.travel.wallet.repository.InMemoryExpenseRepository;
+import com.travel.wallet.service.ExchangeService;
+import com.travel.wallet.service.ExpenseService;
+import com.travel.wallet.service.ReportService;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.FlowLayout;
+import java.math.RoundingMode;
+import java.net.http.HttpClient;
+import java.time.LocalDate;
+import java.util.Currency;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
+import java.util.function.Consumer;
+
+public class WalletGUI {
+
+    private final WalletController controller;
+
+<span class="nc" id="L31">    private final JFrame frame = new JFrame(&quot;Travel Wallet&quot;);</span>
+
+<span class="nc" id="L33">    private final JTextField descriptionField = new JTextField();</span>
+<span class="nc" id="L34">    private final JTextField amountField = new JTextField(&quot;100&quot;);</span>
+<span class="nc" id="L35">    private final JTextField fromField = new JTextField(&quot;EUR&quot;);</span>
+<span class="nc" id="L36">    private final JTextField toField = new JTextField(&quot;SEK&quot;);</span>
+<span class="nc" id="L37">    private final JTextField budgetField = new JTextField(&quot;10000&quot;, 10);</span>
+
+<span class="nc" id="L39">    private final JLabel summaryLabel = new JLabel();</span>
+<span class="nc" id="L40">    private final JLabel statusLabel = new JLabel(&quot;Ready&quot;);</span>
+
+<span class="nc" id="L42">    private final JButton convertButton = new JButton(&quot;Convert&quot;);</span>
+<span class="nc" id="L43">    private final JButton addButton = new JButton(&quot;Add Expense&quot;);</span>
+<span class="nc" id="L44">    private final JButton deleteButton = new JButton(&quot;Delete Selected&quot;);</span>
+<span class="nc" id="L45">    private final JButton budgetButton = new JButton(&quot;Set Budget&quot;);</span>
+
+<span class="nc" id="L47">    private final DefaultTableModel tableModel =</span>
+            new DefaultTableModel(
+                    new String[]{
+                            &quot;Date&quot;, &quot;Description&quot;,
+                            &quot;Original Amount&quot;, &quot;Converted Amount&quot;
+                    }, 0
+<span class="nc" id="L53">            ) {</span>
+                @Override
+                public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L56">                    return false;</span>
+                }
+            };
+
+<span class="nc" id="L60">    private final JTable table = new JTable(tableModel);</span>
+
+<span class="nc" id="L62">    private List&lt;Expense&gt; displayedExpenses = List.of();</span>
+
+<span class="nc" id="L64">    public WalletGUI(WalletController controller) {</span>
+<span class="nc" id="L65">        this.controller = controller;</span>
+<span class="nc" id="L66">    }</span>
+
+    public void show() {
+
+<span class="nc" id="L70">        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L71">        frame.setSize(900, 500);</span>
+<span class="nc" id="L72">        frame.setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L74">        JPanel root = new JPanel(new BorderLayout(10, 10));</span>
+
+<span class="nc" id="L76">        root.setBorder(</span>
+<span class="nc" id="L77">                BorderFactory.createEmptyBorder(15, 15, 15, 15)</span>
+        );
+
+        // Input fields
+<span class="nc" id="L81">        JPanel form = new JPanel(new GridLayout(2, 4, 8, 5));</span>
+
+<span class="nc" id="L83">        form.add(new JLabel(&quot;Description&quot;));</span>
+<span class="nc" id="L84">        form.add(new JLabel(&quot;Amount&quot;));</span>
+<span class="nc" id="L85">        form.add(new JLabel(&quot;From Currency&quot;));</span>
+<span class="nc" id="L86">        form.add(new JLabel(&quot;To (conversion only)&quot;));</span>
+
+<span class="nc" id="L88">        form.add(descriptionField);</span>
+<span class="nc" id="L89">        form.add(amountField);</span>
+<span class="nc" id="L90">        form.add(fromField);</span>
+<span class="nc" id="L91">        form.add(toField);</span>
+
+        // Buttons
+<span class="nc" id="L94">        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));</span>
+
+<span class="nc" id="L96">        actions.add(convertButton);</span>
+<span class="nc" id="L97">        actions.add(addButton);</span>
+<span class="nc" id="L98">        actions.add(deleteButton);</span>
+
+        // Budget
+<span class="nc" id="L101">        JPanel budgetPanel =</span>
+                new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+<span class="nc" id="L104">        budgetPanel.add(new JLabel(&quot;Budget (SEK):&quot;));</span>
+<span class="nc" id="L105">        budgetPanel.add(budgetField);</span>
+<span class="nc" id="L106">        budgetPanel.add(budgetButton);</span>
+
+        // Top section
+<span class="nc" id="L109">        JPanel top = new JPanel(new GridLayout(0, 1, 5, 5));</span>
+
+<span class="nc" id="L111">        top.add(summaryLabel);</span>
+<span class="nc" id="L112">        top.add(form);</span>
+<span class="nc" id="L113">        top.add(actions);</span>
+<span class="nc" id="L114">        top.add(budgetPanel);</span>
+
+        // Main layout
+<span class="nc" id="L117">        root.add(top, BorderLayout.NORTH);</span>
+<span class="nc" id="L118">        root.add(new JScrollPane(table), BorderLayout.CENTER);</span>
+<span class="nc" id="L119">        root.add(statusLabel, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L121">        table.setRowHeight(26);</span>
+
+<span class="nc" id="L123">        table.setSelectionMode(</span>
+                ListSelectionModel.SINGLE_SELECTION
+        );
+
+        // Event listeners
+<span class="nc" id="L128">        convertButton.addActionListener(e -&gt; convert());</span>
+<span class="nc" id="L129">        addButton.addActionListener(e -&gt; addExpense());</span>
+<span class="nc" id="L130">        deleteButton.addActionListener(e -&gt; deleteExpense());</span>
+<span class="nc" id="L131">        budgetButton.addActionListener(e -&gt; setBudget());</span>
+
+<span class="nc" id="L133">        frame.setContentPane(root);</span>
+
+<span class="nc" id="L135">        refresh();</span>
+
+<span class="nc" id="L137">        frame.setVisible(true);</span>
+<span class="nc" id="L138">    }</span>
+
+    private void convert() {
+
+<span class="nc" id="L142">        String amount = amountField.getText();</span>
+<span class="nc" id="L143">        String from = fromField.getText();</span>
+<span class="nc" id="L144">        String to = toField.getText();</span>
+
+<span class="nc" id="L146">        runAsync(</span>
+<span class="nc" id="L147">                () -&gt; controller.convert(amount, from, to),</span>
+<span class="nc" id="L148">                result -&gt; statusLabel.setText(</span>
+<span class="nc" id="L149">                        &quot;Converted: &quot; + format(result)</span>
+                )
+        );
+<span class="nc" id="L152">    }</span>
+
+    private void addExpense() {
+
+<span class="nc" id="L156">        String description = descriptionField.getText();</span>
+<span class="nc" id="L157">        String amount = amountField.getText();</span>
+<span class="nc" id="L158">        String currency = fromField.getText();</span>
+<span class="nc" id="L159">        LocalDate date = LocalDate.now();</span>
+
+<span class="nc" id="L161">        runAsync(</span>
+<span class="nc" id="L162">                () -&gt; controller.addExpense(</span>
+                        description, amount, currency, date
+                ),
+                expense -&gt; {
+<span class="nc" id="L166">                    refresh();</span>
+<span class="nc" id="L167">                    descriptionField.setText(&quot;&quot;);</span>
+<span class="nc" id="L168">                    statusLabel.setText(</span>
+<span class="nc" id="L169">                            &quot;Expense added: &quot; + expense.description()</span>
+                    );
+<span class="nc" id="L171">                }</span>
+        );
+<span class="nc" id="L173">    }</span>
+
+    private void deleteExpense() {
+
+<span class="nc" id="L177">        int row = table.getSelectedRow();</span>
+
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        if (row == -1) {</span>
+<span class="nc" id="L180">            statusLabel.setText(&quot;Please select an expense.&quot;);</span>
+<span class="nc" id="L181">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L185">            Expense expense = displayedExpenses.get(</span>
+<span class="nc" id="L186">                    table.convertRowIndexToModel(row)</span>
+            );
+
+<span class="nc" id="L189">            boolean deleted = controller.deleteExpense(expense.id());</span>
+
+<span class="nc" id="L191">            refresh();</span>
+
+<span class="nc" id="L193">            statusLabel.setText(</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">                    deleted ? &quot;Expense deleted.&quot; : &quot;Expense not found.&quot;</span>
+            );
+
+<span class="nc" id="L197">        } catch (RuntimeException e) {</span>
+<span class="nc" id="L198">            showError(e);</span>
+<span class="nc" id="L199">        }</span>
+<span class="nc" id="L200">    }</span>
+
+    private void setBudget() {
+
+        try {
+<span class="nc" id="L205">            controller.setBudget(budgetField.getText());</span>
+
+<span class="nc" id="L207">            refresh();</span>
+
+<span class="nc" id="L209">            statusLabel.setText(&quot;Budget updated.&quot;);</span>
+
+<span class="nc" id="L211">        } catch (RuntimeException e) {</span>
+<span class="nc" id="L212">            showError(e);</span>
+<span class="nc" id="L213">        }</span>
+<span class="nc" id="L214">    }</span>
+
+    private void refresh() {
+
+<span class="nc" id="L218">        displayedExpenses = controller.getExpenses();</span>
+
+<span class="nc" id="L220">        tableModel.setRowCount(0);</span>
+
+<span class="nc bnc" id="L222" title="All 2 branches missed.">        for (Expense expense : displayedExpenses) {</span>
+
+<span class="nc" id="L224">            tableModel.addRow(new Object[]{</span>
+<span class="nc" id="L225">                    expense.date(),</span>
+<span class="nc" id="L226">                    expense.description(),</span>
+<span class="nc" id="L227">                    format(expense.originalAmount()),</span>
+<span class="nc" id="L228">                    format(expense.convertedAmount())</span>
+            });
+<span class="nc" id="L230">        }</span>
+
+<span class="nc" id="L232">        summaryLabel.setText(</span>
+<span class="nc" id="L233">                &quot;Budget: &quot; + format(controller.getBudget())</span>
+                        + &quot;    |    Expenses: &quot;
+<span class="nc" id="L235">                        + format(controller.getTotalExpenses())</span>
+                        + &quot;    |    Remaining: &quot;
+<span class="nc" id="L237">                        + format(controller.getRemainingBudget())</span>
+        );
+<span class="nc" id="L239">    }</span>
+
+    private String format(Money money) {
+
+<span class="nc" id="L243">        int digits = Math.max(</span>
+                0,
+<span class="nc" id="L245">                Currency.getInstance(money.getCurrency())</span>
+<span class="nc" id="L246">                        .getDefaultFractionDigits()</span>
+        );
+
+<span class="nc" id="L249">        return money.getAmount()</span>
+<span class="nc" id="L250">                .setScale(digits, RoundingMode.HALF_UP)</span>
+<span class="nc" id="L251">                .toPlainString()</span>
+<span class="nc" id="L252">                + &quot; &quot; + money.getCurrency();</span>
+    }
+
+    private void showError(Throwable e) {
+
+<span class="nc bnc" id="L257" title="All 2 branches missed.">        String message = e.getMessage() == null</span>
+<span class="nc" id="L258">                ? e.toString()</span>
+<span class="nc" id="L259">                : e.getMessage();</span>
+
+<span class="nc" id="L261">        statusLabel.setText(&quot;Error: &quot; + message);</span>
+
+<span class="nc" id="L263">        JOptionPane.showMessageDialog(</span>
+                frame,
+                message,
+                &quot;Error&quot;,
+                JOptionPane.ERROR_MESSAGE
+        );
+<span class="nc" id="L269">    }</span>
+
+    private void setBusy(boolean busy) {
+
+<span class="nc bnc" id="L273" title="All 2 branches missed.">        convertButton.setEnabled(!busy);</span>
+<span class="nc bnc" id="L274" title="All 2 branches missed.">        addButton.setEnabled(!busy);</span>
+<span class="nc bnc" id="L275" title="All 2 branches missed.">        deleteButton.setEnabled(!busy);</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        budgetButton.setEnabled(!busy);</span>
+<span class="nc" id="L277">    }</span>
+
+    private &lt;T&gt; void runAsync(
+            Supplier&lt;T&gt; task,
+            Consumer&lt;T&gt; onSuccess) {
+
+<span class="nc" id="L283">        setBusy(true);</span>
+<span class="nc" id="L284">        statusLabel.setText(&quot;Working...&quot;);</span>
+
+<span class="nc" id="L286">        new SwingWorker&lt;T, Void&gt;() {</span>
+
+            @Override
+            protected T doInBackground() {
+<span class="nc" id="L290">                return task.get();</span>
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+<span class="nc" id="L297">                    onSuccess.accept(get());</span>
+
+<span class="nc" id="L299">                } catch (ExecutionException e) {</span>
+<span class="nc" id="L300">                    showError(e.getCause());</span>
+
+<span class="nc" id="L302">                } catch (InterruptedException e) {</span>
+<span class="nc" id="L303">                    Thread.currentThread().interrupt();</span>
+<span class="nc" id="L304">                    showError(e);</span>
+
+<span class="nc" id="L306">                } catch (RuntimeException e) {</span>
+<span class="nc" id="L307">                    showError(e);</span>
+
+                } finally {
+<span class="nc" id="L310">                    setBusy(false);</span>
+                }
+<span class="nc" id="L312">            }</span>
+
+<span class="nc" id="L314">        }.execute();</span>
+<span class="nc" id="L315">    }</span>
+
+    public static void main(String[] args) {
+
+<span class="nc" id="L319">        SwingUtilities.invokeLater(() -&gt; {</span>
+
+<span class="nc" id="L321">            ExchangeService exchangeService =</span>
+                    new ExchangeService(
+                            new FrankfurterClient(
+<span class="nc" id="L324">                                    HttpClient.newHttpClient()</span>
+                            )
+                    );
+
+<span class="nc" id="L328">            ExpenseRepository repository =</span>
+                    new InMemoryExpenseRepository();
+
+<span class="nc" id="L331">            ExpenseService expenseService =</span>
+                    new ExpenseService(
+                            repository, exchangeService, &quot;SEK&quot;
+                    );
+
+<span class="nc" id="L336">            ReportService reportService =</span>
+                    new ReportService(repository, &quot;SEK&quot;);
+
+<span class="nc" id="L339">            WalletController controller =</span>
+                    new WalletController(
+                            exchangeService,
+                            expenseService,
+                            reportService
+                    );
+
+<span class="nc" id="L346">            new WalletGUI(controller).show();</span>
+<span class="nc" id="L347">        });</span>
+<span class="nc" id="L348">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

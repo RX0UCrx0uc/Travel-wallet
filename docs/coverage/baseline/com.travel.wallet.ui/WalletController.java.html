@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WalletController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.ui</a> &gt; <span class="el_source">WalletController.java</span></div><h1>WalletController.java</h1><pre class="source lang-java linenums">package com.travel.wallet.ui;
+
+import com.travel.wallet.model.Money;
+import com.travel.wallet.model.Expense;
+import com.travel.wallet.service.ExchangeService;
+import com.travel.wallet.service.ExpenseService;
+import com.travel.wallet.service.ReportService;
+
+import java.math.BigDecimal;
+import java.util.Locale;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+public class WalletController {
+    private final ExchangeService exchangeService;
+    private final ExpenseService expenseService;
+    private final ReportService reportService;
+
+<span class="fc" id="L20">    private Money budget = new Money(new BigDecimal(&quot;10000&quot;), &quot;SEK&quot;);</span>
+
+    public WalletController(
+            ExchangeService exchangeService,
+            ExpenseService expenseService,
+            ReportService reportService
+<span class="fc" id="L26">    ) {</span>
+<span class="fc" id="L27">        this.exchangeService = exchangeService;</span>
+<span class="fc" id="L28">        this.expenseService = expenseService;</span>
+<span class="fc" id="L29">        this.reportService = reportService;</span>
+<span class="fc" id="L30">    }</span>
+
+    private Money parseMoney(String amount, String currency) {
+<span class="fc" id="L33">        return new Money(</span>
+<span class="fc" id="L34">                new BigDecimal(amount.trim()),</span>
+<span class="fc" id="L35">                currency.trim().toUpperCase(Locale.ROOT)</span>
+        );
+    }
+
+    public Money convert(String amount, String from, String to) {
+<span class="fc" id="L40">        Money money = parseMoney(amount, from);</span>
+
+<span class="fc" id="L42">        return exchangeService.convert(money, to.trim().toUpperCase(Locale.ROOT));</span>
+    }
+
+    public Expense addExpense(String description, String amount, String currency, LocalDate date) {
+<span class="fc" id="L46">        return expenseService.addExpense(description, parseMoney(amount, currency), date);</span>
+    }
+
+    public List&lt;Expense&gt; getExpenses() {
+<span class="fc" id="L50">        return expenseService.getExpenses();</span>
+    }
+
+    public boolean deleteExpense(UUID id) {
+<span class="fc" id="L54">        return expenseService.deleteExpense(id);</span>
+    }
+
+    public void setBudget(String amount) {
+<span class="fc" id="L58">        Money newbudget = parseMoney(amount, &quot;SEK&quot;);</span>
+
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">        if (newbudget == null || newbudget.getAmount().signum() &lt;= 0) {</span>
+<span class="fc" id="L61">            throw new IllegalArgumentException(&quot;Invalid budget&quot;);</span>
+        }
+<span class="fc" id="L63">        budget = newbudget;</span>
+<span class="fc" id="L64">    }</span>
+
+    public Money getBudget() {
+<span class="fc" id="L67">        return budget;</span>
+    }
+
+    public Money getTotalExpenses() {
+<span class="nc" id="L71">        return reportService.getTotalExpenses();</span>
+    }
+
+    public Money getRemainingBudget() {
+<span class="fc" id="L75">        return reportService.getRemainingBudget(budget);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
