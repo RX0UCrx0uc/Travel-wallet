@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InMemoryRateRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.repository</a> &gt; <span class="el_source">InMemoryRateRepository.java</span></div><h1>InMemoryRateRepository.java</h1><pre class="source lang-java linenums">package com.travel.wallet.repository;
+
+import com.travel.wallet.model.ExchangeRate;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Currency;
+
+<span class="fc" id="L11">public class InMemoryRateRepository implements RateRepository {</span>
+
+<span class="fc" id="L13">    private final Map&lt;RateKey, ExchangeRate&gt; rates = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L14">    private final Map&lt;RateKey, ExchangeRate&gt; fetchedRates = new HashMap&lt;&gt;();</span>
+
+    @Override
+    public void save(ExchangeRate exchangeRate) {
+<span class="fc bfc" id="L18" title="All 2 branches covered.">        if (exchangeRate == null) {</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException();</span>
+        }
+
+<span class="fc" id="L22">        RateKey key = new RateKey(</span>
+<span class="fc" id="L23">                exchangeRate.getFromCurrency(),</span>
+<span class="fc" id="L24">                exchangeRate.getToCurrency(),</span>
+<span class="fc" id="L25">                exchangeRate.getDate()</span>
+        );
+
+<span class="fc" id="L28">        rates.put(key, exchangeRate);</span>
+<span class="fc" id="L29">    }</span>
+
+    @Override
+    public Optional&lt;ExchangeRate&gt; find(String from, String to, LocalDate date) {
+<span class="fc" id="L33">        validateQuery(from, to, date);</span>
+<span class="fc" id="L34">        RateKey key = new RateKey(from, to, date);</span>
+<span class="fc" id="L35">        return Optional.ofNullable(rates.get(key));</span>
+    }
+
+    @Override
+    public void saveFetchedOn(ExchangeRate exchangeRate, LocalDate fetchDate) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (exchangeRate == null) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (fetchDate == null) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L46">        save(exchangeRate);</span>
+
+<span class="fc" id="L48">        RateKey key = new RateKey(exchangeRate.getFromCurrency(), exchangeRate.getToCurrency(), fetchDate);</span>
+<span class="fc" id="L49">        fetchedRates.put(key, exchangeRate);</span>
+<span class="fc" id="L50">    }</span>
+
+    @Override
+    public Optional&lt;ExchangeRate&gt; findFetchedOn(String from, String to, LocalDate fetchDate) {
+<span class="fc" id="L54">        validateQuery(from, to, fetchDate);</span>
+<span class="fc" id="L55">        RateKey key = new RateKey(from, to, fetchDate);</span>
+<span class="fc" id="L56">        return Optional.ofNullable(fetchedRates.get(key));</span>
+    }
+
+<span class="fc" id="L59">    private record RateKey(</span>
+            String from,
+            String to,
+            LocalDate date
+    ) {}
+
+    private void validateQuery(String from, String to, LocalDate fetchDate) {
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (from == null || to == null) {</span>
+<span class="fc" id="L67">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L69">        Currency.getInstance(from);</span>
+<span class="fc" id="L70">        Currency.getInstance(to);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (fetchDate == null) {</span>
+<span class="fc" id="L72">            throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L74">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

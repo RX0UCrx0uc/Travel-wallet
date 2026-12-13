@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FrankfurterClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.infrastructure</a> &gt; <span class="el_source">FrankfurterClient.java</span></div><h1>FrankfurterClient.java</h1><pre class="source lang-java linenums">package com.travel.wallet.infrastructure;
+
+import com.travel.wallet.model.ExchangeRate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import java.time.DateTimeException;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.Currency;
+
+public class FrankfurterClient implements RateProvider {
+    private static final String BASE_URL = &quot;https://api.frankfurter.dev/v2/rate/&quot;;
+    private final HttpClient httpClient;
+<span class="fc" id="L21">    private final ObjectMapper objectMapper = new ObjectMapper();</span>
+
+<span class="fc" id="L23">    public FrankfurterClient(HttpClient httpClient) {</span>
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (httpClient == null) {</span>
+<span class="fc" id="L25">            throw new IllegalArgumentException(&quot;httpClient cannot be null&quot;);</span>
+        }
+
+<span class="fc" id="L28">        this.httpClient = httpClient;</span>
+<span class="fc" id="L29">    }</span>
+
+    @Override
+    public ExchangeRate getRate(String from, String to) {
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        if (from == null || to == null) {</span>
+<span class="fc" id="L34">            throw new IllegalArgumentException(&quot;Arguments cannot be null&quot;);</span>
+        }
+
+<span class="fc" id="L37">        Currency.getInstance(from);</span>
+<span class="fc" id="L38">        Currency.getInstance(to);</span>
+
+<span class="fc" id="L40">        String url = BASE_URL + from + &quot;/&quot; + to;</span>
+
+<span class="fc" id="L42">        HttpRequest request = HttpRequest.newBuilder()</span>
+<span class="fc" id="L43">                .uri(URI.create(url))</span>
+<span class="fc" id="L44">                .timeout(Duration.ofSeconds(10))</span>
+<span class="fc" id="L45">                .GET()</span>
+<span class="fc" id="L46">                .build();</span>
+
+        try {
+<span class="fc" id="L49">            HttpResponse&lt;String&gt; response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (response.statusCode() != 200) {</span>
+<span class="fc" id="L52">                throw new IllegalStateException(&quot;HTTP error: &quot; + response.statusCode());</span>
+            }
+
+<span class="fc" id="L55">            return parseResponse(response.body());</span>
+
+<span class="fc" id="L57">        } catch (IOException e) {</span>
+<span class="fc" id="L58">            throw new IllegalStateException(&quot;Could not get rate &quot;, e);</span>
+<span class="fc" id="L59">        } catch (InterruptedException e) {</span>
+<span class="fc" id="L60">            Thread.currentThread().interrupt();</span>
+<span class="fc" id="L61">            throw new IllegalStateException(&quot;Exchange rate request interrupted&quot;, e);</span>
+        }
+    }
+
+<span class="fc" id="L65">    private record RateResponse(String date, String base, String quote, BigDecimal rate) {}</span>
+
+    private ExchangeRate parseResponse(String body) {
+<span class="fc bfc" id="L68" title="All 4 branches covered.">        if (body == null || body.isBlank()) {</span>
+<span class="fc" id="L69">            throw new IllegalStateException(&quot;Invalid exchange rate response&quot;);</span>
+        }
+
+        try {
+<span class="fc" id="L73">            RateResponse data = objectMapper.readValue( body, RateResponse.class);</span>
+
+<span class="fc bfc" id="L75" title="All 8 branches covered.">            if (data == null || data.date() == null || data.quote() == null || data.rate() == null) {</span>
+<span class="fc" id="L76">                throw new IllegalStateException(&quot;Invalid exchange rate response&quot;);</span>
+            }
+<span class="fc" id="L78">            return new ExchangeRate(</span>
+<span class="fc" id="L79">                    data.base(),</span>
+<span class="fc" id="L80">                    data.quote(),</span>
+<span class="fc" id="L81">                    data.rate(),</span>
+<span class="fc" id="L82">                    LocalDate.parse(data.date())</span>
+            );
+<span class="fc" id="L84">        } catch (JsonProcessingException | DateTimeException | IllegalArgumentException e) {</span>
+<span class="fc" id="L85">            throw new IllegalStateException(&quot;Invalid exchange rate response&quot;, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

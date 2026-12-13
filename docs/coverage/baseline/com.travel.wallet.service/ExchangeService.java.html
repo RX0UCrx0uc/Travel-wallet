@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="zh"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExchangeService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Travel-wallet</a> &gt; <a href="index.source.html" class="el_package">com.travel.wallet.service</a> &gt; <span class="el_source">ExchangeService.java</span></div><h1>ExchangeService.java</h1><pre class="source lang-java linenums">package com.travel.wallet.service;
+
+import com.travel.wallet.model.Money;
+import com.travel.wallet.infrastructure.RateProvider;
+import com.travel.wallet.model.ExchangeRate;
+import com.travel.wallet.repository.InMemoryRateRepository;
+import com.travel.wallet.repository.RateRepository;
+import com.travel.wallet.repository.InMemoryExpenseRepository;
+
+import java.math.BigDecimal;
+import java.util.Currency;
+import java.util.Optional;
+import java.time.Clock;
+import java.time.LocalDate;
+
+public class ExchangeService {
+    private final RateProvider provider;
+    private final RateRepository repository;
+    private final Clock clock;
+
+    public ExchangeService(RateProvider provider) {
+<span class="fc" id="L22">        this(provider, new InMemoryRateRepository(), Clock.systemDefaultZone());</span>
+<span class="fc" id="L23">    }</span>
+
+<span class="fc" id="L25">    public ExchangeService(RateProvider provider, RateRepository repository, Clock clock) {</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (provider == null) {</span>
+<span class="fc" id="L27">            throw new IllegalArgumentException(&quot;provider cannot be null&quot;);</span>
+        }
+
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (repository == null) {</span>
+<span class="fc" id="L31">            throw new IllegalArgumentException(&quot;repository cannot be null&quot;);</span>
+        }
+
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (clock == null) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;clock cannot be null&quot;);</span>
+        }
+
+<span class="fc" id="L38">        this.provider = provider;</span>
+<span class="fc" id="L39">        this.repository = repository;</span>
+<span class="fc" id="L40">        this.clock = clock;</span>
+<span class="fc" id="L41">    }</span>
+
+    public Money convert(Money money, String targetCurrency) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (money == null) {</span>
+<span class="fc" id="L45">            throw new IllegalArgumentException(&quot;money cannot be null&quot;);</span>
+        }
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (targetCurrency == null) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;targetCurrency cannot be null&quot;);</span>
+        }
+
+<span class="fc" id="L51">        Currency.getInstance(targetCurrency);</span>
+<span class="fc" id="L52">        String from = money.getCurrency();</span>
+
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (from.equals(targetCurrency)) {</span>
+<span class="fc" id="L55">            return money;</span>
+        }
+
+<span class="fc" id="L58">        LocalDate today = LocalDate.now(clock);</span>
+
+<span class="fc" id="L60">        Optional&lt;ExchangeRate&gt; cachedRate = repository.findFetchedOn(from, targetCurrency, today);</span>
+
+        ExchangeRate exchangeRate;
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (cachedRate.isPresent()) {</span>
+<span class="fc" id="L64">            exchangeRate = cachedRate.get();</span>
+<span class="fc" id="L65">            validateExchangeRate(exchangeRate, from, targetCurrency);</span>
+        } else {
+<span class="fc" id="L67">            exchangeRate = provider.getRate(from, targetCurrency);</span>
+<span class="fc" id="L68">            validateExchangeRate(exchangeRate, from, targetCurrency);</span>
+
+<span class="fc" id="L70">            repository.saveFetchedOn(exchangeRate,today);</span>
+        }
+
+<span class="fc" id="L73">        BigDecimal result = money.getAmount().multiply(exchangeRate.getRate());</span>
+<span class="fc" id="L74">        return new Money(result, targetCurrency);</span>
+    }
+
+    private void validateExchangeRate(ExchangeRate exchangeRate, String from, String targetCurrency) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (exchangeRate == null</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                || !exchangeRate.getFromCurrency().equals(from)</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                || !exchangeRate.getToCurrency().equals(targetCurrency))</span>
+<span class="fc" id="L81">        { throw new IllegalStateException(&quot;Invalid exchange rate &quot;); }</span>
+<span class="fc" id="L82">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
